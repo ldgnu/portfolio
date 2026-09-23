@@ -1,0 +1,12 @@
+services:
+  solisjavier-site:
+    build: .
+    container_name: solisjavier-site
+    hostname: solisjavier-site
+    restart: unless-stopped
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-theme="one-dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="color-scheme" content="dark">
+  <title>solisjavier@website — Javi Solís</title>
+  <meta name="description" content="Javier Ignacio Solís — IT Infrastructure Leader | Linux, Cloud & SRE Practices. Terminal-style site.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ═══════════ THEMES ═══════════ */
+    :root[data-theme="one-dark"] {
+      --bg: #0a0a0c; --fg: #abb2bf; --accent: #61afef; --green: #98c379;
+      --red: #e06c75; --yellow: #e5c07b; --purple: #c678dd; --dim: #5c6370; --panel: #16161a;
+    }
+    :root[data-theme="dracula"] {
+      --bg: #1e1f29; --fg: #f8f8f2; --accent: #bd93f9; --green: #50fa7b;
+      --red: #ff5555; --yellow: #f1fa8c; --purple: #ff79c6; --dim: #6272a4; --panel: #282a36;
+    }
+    :root[data-theme="gruvbox"] {
+      --bg: #282828; --fg: #ebdbb2; --accent: #83a598; --green: #b8bb26;
+      --red: #fb4934; --yellow: #fabd2f; --purple: #d3869b; --dim: #928374; --panel: #3c3836;
+    }
+    :root[data-theme="matrix"] {
+      --bg: #000000; --fg: #00ff41; --accent: #00ff41; --green: #00ff41;
+      --red: #ff5555; --yellow: #ffff00; --purple: #00ff9f; --dim: #008f11; --panel: #001a00;
+    }
+    :root[data-theme="nord"] {
+      --bg: #2e3440; --fg: #d8dee9; --accent: #88c0d0; --green: #a3be8c;
+      --red: #bf616a; --yellow: #ebcb8b; --purple: #b48ead; --dim: #4c566a; --panel: #3b4252;
+    }
+    :root[data-theme="tokyo"] {
+      --bg: #1a1b26; --fg: #a9b1d6; --accent: #7aa2f7; --green: #9ece6a;
+      --red: #f7768e; --yellow: #e0af68; --purple: #bb9af7; --dim: #565f89; --panel: #24283b;
+    }
+    :root[data-theme="default"] {
+      --bg: #1c1c1c; --fg: #cccccc; --accent: #569cd6; --green: #6a9955;
+      --red: #f44747; --yellow: #dcdcaa; --purple: #c586c0; --dim: #6e6e6e; --panel: #252526;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--fg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px; line-height: 1.6;
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+    }
+    ::selection { background: var(--accent); color: var(--bg); }
+
+    /* ═══════════ BOOT SEQUENCE ═══════════ */
+    #boot {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--bg); color: var(--fg);
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+    }
+    #boot .boot-title { font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--accent); }
+    #boot .boot-sep { color: var(--dim); margin: 8px 0 16px; }
+    #boot .boot-body { font-size: 13px; color: var(--green); white-space: pre-wrap; text-align: center; padding: 0 16px; }
+    #boot .boot-hint { margin-top: 24px; color: var(--dim); font-size: 12px; animation: blink 1.2s infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    #boot.done { opacity: 0; pointer-events: none; transition: opacity .4s; }
+
+    /* ═══════════ SCANLINES ═══════════ */
+    .scanlines {
+      position: fixed; inset: 0; z-index: 5; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px);
+      mix-blend-mode: overlay;
+    }
+
+    /* ═══════════ LAYOUT ═══════════ */
+    .app { max-width: 960px; margin: 0 auto; padding: 20px 24px 60px; position: relative; z-index: 10; }
+
+    /* Header */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--dim); margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-name { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+    .brand-sub { font-size: 12px; }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .theme-btn {
+      background: var(--panel); color: var(--fg); border: 1px solid var(--dim);
+      font-family: inherit; font-size: 11px; letter-spacing: 1px;
+      padding: 6px 12px; cursor: pointer; text-transform: uppercase;
+    }
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .dim { color: var(--dim); }
+
+    /* Panels */
+    .panel { background: var(--panel); border: 1px solid var(--dim); margin-bottom: 20px; overflow: hidden; }
+    .panel-title { padding: 8px 14px; font-size: 11px; letter-spacing: 2px; font-weight: 700; color: var(--accent); border-bottom: 1px solid var(--dim); text-transform: uppercase; }
+    .panel-body { padding: 14px 16px; font-size: 13px; }
+
+    /* Terminal output */
+    .line { white-space: pre-wrap; word-break: break-word; }
+    .prompt { color: var(--green); }
+    .prompt::before { content: "$ "; }
+    .cmd { color: var(--accent); }
+    .k { color: var(--purple); }   /* key */
+    .v { color: var(--fg); }       /* value */
+    .ok { color: var(--green); }
+    .warn { color: var(--yellow); }
+    .err { color: var(--red); }
+
+    /* Lists */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; }
+    @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+    ul.tight { list-style: none; }
+    ul.tight li { padding-left: 18px; position: relative; margin-bottom: 6px; }
+    ul.tight li::before { content: "›"; position: absolute; left: 0; color: var(--accent); }
+
+    .tag { display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 11px; border: 1px solid var(--dim); color: var(--fg); }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .cursor { display: inline-block; width: 8px; height: 15px; background: var(--fg); vertical-align: middle; animation: blink 1s infinite; }
+
+    .role-title { font-weight: 700; color: var(--fg); }
+    .role-date { color: var(--dim); font-size: 12px; }
+    .role-org { color: var(--yellow); }
+  </style>
+</head>
+<body>
+
+  <!-- BOOT SEQUENCE -->
+  <div id="boot" class="boot">
+    <div class="boot-title">SOLISJAVIER SYSTEM</div>
+    <div class="boot-sep">────────────────────────</div>
+    <div id="boot-body" class="boot-body"></div>
+    <div class="boot-hint dim">click to skip</div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="app" style="display:none;">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">solisjavier@website</span>
+        <span class="brand-sub dim">~ IT Infrastructure Leader</span>
+      </div>
+      <div class="top-right">
+        <span class="dim" id="clock">--:--:--</span>
+        <button id="btn-theme" class="theme-btn" title="Cambiar theme (T)">ONE DARK</button>
+      </div>
+    </header>
+
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <!-- INTRO -->
+    <section class="panel">
+      <div class="panel-title">whoami</div>
+      <div class="panel-body">
+        <div class="line"><span class="prompt">cat</span> <span class="cmd">~/profile.txt</span></div>
+        <div class="line" style="margin-top:8px;"><span class="k">JAVIER IGNACIO SOLIS</span></div>
+        <div class="line"><span class="v">IT Infrastructure Leader | Linux, Cloud &amp; SRE Practices</span></div>
+        <div class="line" style="margin-top:8px;"><span class="k">location:</span> <span class="v">Córdoba, Argentina</span></div>
+        <div class="line"><span class="k">linkedin:</span> <span class="v"><a href="https://linkedin.com/in/solisjav" target="_blank">linkedin.com/in/solisjav</a></span></div>
+        <div class="line"><span class="k">github:</span> <span class="v"><a href="https://github.com/ldgnu" target="_blank">github.com/ldgnu</a></span></div>
+        <div class="line"><span class="k">contact:</span> <span class="v">correo@solisjavier.com.ar</span></div>
+        <div class="line" style="margin-top:10px;"><span class="ok">$ uptime</span></div>
+        <div class="line"><span class="v">17+ years in IT infrastructure · Linux, virtualization, cloud · DevOps mindset</span></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="panel">
+      <div class="panel-title">experience --list</div>
+      <div class="panel-body">
+        <div class="line"><span class="k">IT Infrastructure Leader</span> <span class="v">· <span class="role-org">Evoltis</span> · oct 2025 — actualidad · Híbrido</span></div>
+        <ul class="tight" style="margin:8px 0 16px 0;">
+          <li>Administración de entornos VMware y Proxmox con servidores físicos y virtuales críticos.</li>
+          <li>Automatización de entornos con Endpoint Central; políticas de ciberseguridad junto al área de Seguridad.</li>
+          <li>Monitoreo, backups, planes de contingencia y continuidad operativa con alertas proactivas.</li>
+          <li>Inicio del enfoque DevOps: infraestructura + automatización + despliegues continuos.</li>
+          <li>Coordinación con desarrollo, soporte y negocio; acompañamiento del equipo.</li>
+        </ul>
+        <div class="line"><span class="k">IT Infrastructure Specialist</span> <span class="v">· <span class="role-org">Evoltis</span> · ago 2023 — oct 2025 · Híbrido</span></div>
+        <ul class="tight" style="margin:8px 0 16px 0;">
+          <li>Configuración, instalación y soporte de plataformas telefónicas y servidores Windows/Linux.</li>
+          <li>Mantenimiento y optimización de entornos VMware vCenter/ESXi; AD, DHCP, DNS, File Server.</li>
+          <li>Proxy reverso, acceso web e ISPConfig; soporte N1 a desarrollos y migraciones.</li>
+        </ul>
+        <div class="line"><span class="k">Proyectos Independientes</span> <span class="v">· 2023 — actualidad</span></div>
+        <ul class="tight" style="margin:8px 0 0 0;">
+          <li>Orquestación con Docker, Linux y cloud en servidor propio; asistentes con IA para automatización.</li>
+          <li>Servicios autogestionados: DNS, reverse proxy, monitoreo. Pipelines CI/CD e IaC en github.com/ldgnu.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="panel">
+      <div class="panel-title">skills --matrix</div>
+      <div class="panel-body grid2">
+        <div>
+          <div class="line"><span class="k">Systems:</span> <span class="v">Linux (Debian, Ubuntu, Oracle), Windows Server</span></div>
+          <div class="line"><span class="k">Virtualization:</span> <span class="v">VMware vCenter/ESXi, Proxmox VE</span></div>
+          <div class="line"><span class="k">Containers:</span> <span class="v">Docker, Compose, Portainer</span></div>
+          <div class="line"><span class="k">Cloud:</span> <span class="v">AWS (EC2, S3, VPC, IAM), Cloudflare</span></div>
+          <div class="line"><span class="k">Networking:</span> <span class="v">VPN, DNS, DHCP, TCP/IP, segmentación</span></div>
+          <div class="line"><span class="k">Proxy/Web:</span> <span class="v">Nginx, Traefik, ISPConfig</span></div>
+        </div>
+        <div>
+          <div class="line"><span class="k">Scripting:</span> <span class="v">Bash, Python</span></div>
+          <div class="line"><span class="k">DevOps:</span> <span class="v">CI/CD, Git, GitHub, automatización con IA</span></div>
+          <div class="line"><span class="k">Telephony:</span> <span class="v">Asterisk, PBX, Contact Center</span></div>
+          <div class="line"><span class="k">Tools:</span> <span class="v">Endpoint Central, Jira, AD, LDAP</span></div>
+          <div class="line"><span class="k">Management:</span> <span class="v">ITIL, SLAs, coordinación de equipos</span></div>
+          <div class="line"><span class="k">Certs:</span> <span class="v">AWS Cloud Practitioner (2025)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="panel">
+      <div class="panel-title">log --achievements</div>
+      <div class="panel-body">
+        <ul class="tight">
+          <li><span class="ok">✓</span> Inicio del enfoque DevOps en Evoltis: infraestructura + automatización + despliegues.</li>
+          <li><span class="ok">✓</span> Implementación de Endpoint Central para estandarización corporativa.</li>
+          <li><span class="ok">✓</span> Certificación AWS Cloud Practitioner (2025).</li>
+          <li><span class="ok">✓</span> Diplomatura en DevOps — Mundos E / UNC (2024), proyecto integrador CI/CD y cloud.</li>
+          <li><span class="ok">✓</span> Proyectos personales de automatización e infraestructura con IA en GitHub.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="panel">
+      <div class="panel-title">education --show</div>
+      <div class="panel-body">
+        <div class="line"><span class="k">Analista de Sistemas</span> <span class="v">· Instituto Superior Santo Domingo</span></div>
+        <div class="line"><span class="k">Diplomatura DevOps</span> <span class="v">· Mundos E / UNC (2024)</span></div>
+        <div class="line"><span class="k">CCNA Routing &amp; Switching</span> <span class="v">· Academia Cisco / UTN Córdoba</span></div>
+        <div class="line" style="margin-top:8px;"><span class="k">certs:</span> <span class="v">AWS Cloud Practitioner (dic 2025 — dic 2028) · AWS Educate Cloud 101 (2023)</span></div>
+        <div class="line"><span class="k">lang:</span> <span class="v">Español nativo · Inglés básico-intermedio (lectura técnica)</span></div>
+      </div>
+    </section>
+
+    <!-- IA WORK -->
+    <section class="panel">
+      <div class="panel-title">ia --lo-que-hacemos</div>
+      <div class="panel-body">
+        <div class="line" style="margin-bottom:8px;"><span class="v">No es un laburo de todos los días: tengo un agente de IA operando mi infraestructura y mis flujos, 24/7. Esto no está en el CV — es lo que armo y uso a diario.</span></div>
+        <div class="line"><span class="k">QWERTY</span> <span class="v">— agente IA personal (Telegram) que administra mi infra completa: deploys Docker, reverse proxy, backups, monitoreo, seguridad y DNS. Yo decido, él ejecuta y verifica.</span></div>
+        <div class="line"><span class="k">Briefings automáticos</span> <span class="v">— reporte matutino (clima, noticias vía RSS, agenda) y RansomGuard: vigilancia diaria de filtraciones y amenazas contra mis dominios, con aviso solo si hay algo real.</span></div>
+        <div class="line"><span class="k">Agentes de código</span> <span class="v">— desarrollo y code review con agentes CLI (Claude Code, Codex, OpenCode): features, fixes y PRs con CI verificada.</span></div>
+        <div class="line"><span class="k">MCP servers propios</span> <span class="v">— conectores tool-use a medida: clima, TMDB, documentación, memes. La IA consulta APIs reales con herramientas que yo escribo.</span></div>
+        <div class="line"><span class="k">Stack IA self-hosted</span> <span class="v">— gateway LLM propio (FreeLLMAPI) en mi server, detrás de Cloudflare Tunnel, con 20+ servicios orquestados por Docker.</span></div>
+        <div class="line"><span class="k">Infra como código + IA</span> <span class="v">— toda la config versionada en GitHub (github.com/ldgnu), aplicada y auditada por el agente. Si el server muere, se reconstruye desde el repo.</span></div>
+      </div>
+    </section>
+    <!-- COMMANDS -->
+    <section class="panel">
+      <div class="panel-title">help</div>
+      <div class="panel-body">
+        <div class="line"><span class="prompt"></span><span class="cmd">T</span> <span class="v">— cambiar theme</span></div>
+        <div class="line"><span class="prompt"></span><span class="cmd">esc</span> <span class="v">— ver boot de nuevo</span></div>
+        <div class="line"><span class="prompt"></span><span class="cmd">click</span> <span class="v">— skip boot</span></div>
+        <div class="line" style="margin-top:14px;"><span class="prompt">exit</span></div>
+        <div class="line"><span class="v">Gracias por visitar. <span class="cursor"></span></span></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ═══════════ BOOT ═══════════
+    const bootEl = document.getElementById('boot');
+    const bootBody = document.getElementById('boot-body');
+    const bootLines = [
+      '> booting solisjavier kernel 6.17 ...',
+      '> mounting /home/javi ................ OK',
+      '> starting infra services ........... OK',
+      '> loading themes .................... OK (7)',
+      '> loading cv.data ................... OK',
+      '> READY.',
+    ];
+    let bi = 0;
+    const bootTimer = setInterval(() => {
+      if (bi < bootLines.length) {
+        bootBody.textContent += bootLines[bi] + '\n';
+        bi++;
+      } else {
+        clearInterval(bootTimer);
+        setTimeout(hideBoot, 400);
+      }
+    }, 160);
+
+    function hideBoot() {
+      bootEl.classList.add('done');
+      document.getElementById('app').style.display = 'block';
+      setTimeout(() => bootEl.remove(), 450);
+    }
+    bootEl.addEventListener('click', () => { clearInterval(bootTimer); hideBoot(); });
+
+    // ═══════════ THEMES ═══════════
+    const THEMES = ['one-dark', 'dracula', 'gruvbox', 'matrix', 'nord', 'tokyo', 'default'];
+    const btnTheme = document.getElementById('btn-theme');
+    let ti = 0;
+    const saved = localStorage.getItem('solis-theme');
+    if (saved && THEMES.includes(saved)) {
+      ti = THEMES.indexOf(saved);
+      document.documentElement.dataset.theme = saved;
+      btnTheme.textContent = saved.toUpperCase();
+    }
+    btnTheme.addEventListener('click', () => {
+      ti = (ti + 1) % THEMES.length;
+      const t = THEMES[ti];
+      document.documentElement.dataset.theme = t;
+      btnTheme.textContent = t.toUpperCase();
+      localStorage.setItem('solis-theme', t);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 't' || e.key === 'T') btnTheme.click();
+      if (e.key === 'Escape') {
+        location.reload();
+      }
+    });
+
+    // ═══════════ CLOCK ═══════════
+    const clockEl = document.getElementById('clock');
+    function tick() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      clockEl.textContent = h + ':' + m + ':' + s;
+    }
+    tick(); setInterval(tick, 1000);
+  </script>
+</body>
+</html>
