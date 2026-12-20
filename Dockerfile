@@ -1,5 +1,5 @@
 FROM nginx:alpine
-COPY index.html /usr/share/nginx/html/index.html
+COPY index.html cv.pdf /usr/share/nginx/html/
 # Config basica: cache leve y gzip para el json de themes
 RUN echo 'gzip on;' > /etc/nginx/conf.d/gzip.conf
 EXPOSE 80
