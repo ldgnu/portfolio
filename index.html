@@ -5,8 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0a0a0c">
   <meta name="color-scheme" content="dark">
-  <title>solisjavier@website — Javi Solís</title>
-  <meta name="description" content="Javier Ignacio Solís — IT Infrastructure Leader | Linux, Cloud & SRE Practices. Terminal-style site.">
+  <title>Javier Solís | Infraestructura, Linux y proyectos</title>
+  <meta name="description" content="Portfolio de Javier Solís, desde Córdoba, Argentina: infraestructura, Linux y automatización. Casos de Kubernetes, herramientas de código abierto y radio web.">
+  <link rel="canonical" href="https://solisjavier.com.ar/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Javier Solís | Infraestructura, Linux y proyectos">
+  <meta property="og:description" content="Proyectos y bitácoras de infraestructura, Linux y automatización.">
+  <meta property="og:url" content="https://solisjavier.com.ar/">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,6 +90,7 @@
     #boot .boot-body { font-size: 13px; color: var(--ok); white-space: pre-wrap; text-align: center; padding: 0 16px; min-height: 132px; }
     #boot .boot-hint { margin-top: 24px; color: var(--fg-dim); font-size: 12px; }
     #boot.done { opacity: 0; pointer-events: none; }
+    #boot[hidden] { display: none; }
 
     /* ─── Layout: todo sobre grilla de 4px ─── */
     .app { max-width: 960px; margin: 0 auto; padding: 24px 24px 64px; }
@@ -111,16 +118,15 @@
     }
     .theme-btn:hover { color: var(--fg); border-color: var(--fg-dim); }
 
-    /* Acción primaria: sólida, sin glow, sin pulso, sin tracking. */
+    /* Acciones discretas: los proyectos van primero. */
     #btn-cv {
-      background: var(--accent);
-      color: var(--bg);
-      border: 1px solid var(--accent);
+      display: inline-flex;
+      align-items: center;
+      color: var(--accent);
       font-weight: 500;
-      padding: 6px 16px;
-      transition: filter .15s;
+      min-height: 36px;
     }
-    #btn-cv:hover { filter: brightness(1.1); }
+    #btn-cv:hover { border-color: var(--accent); text-decoration: none; }
 
     #clock { font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
 
@@ -170,6 +176,27 @@
       color: var(--accent);
     }
 
+    .terminal-nav { display: flex; gap: 8px 18px; flex-wrap: wrap; margin: 0 0 16px; font-size: 13px; }
+    .terminal-nav a { padding: 4px 0; }
+    .intro-name { font-size: clamp(20px, 4vw, 28px); line-height: 1.2; color: var(--fg); margin: 6px 0; }
+    .intro-copy, .project p { max-width: 68ch; }
+    .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .project { min-width: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+    .project-primary { grid-column: 1 / -1; border-top: 0; padding-top: 0; }
+    .project:not(.project-primary):nth-child(2) { padding-right: 16px; }
+    .project h3 { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .project-meta { color: var(--ok); font-size: 12px; margin: 4px 0 7px; }
+    .project-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 7px; }
+    .project-links a { display: inline-flex; align-items: center; min-height: 40px; }
+    .project-links a:hover, .terminal-nav a:hover { text-decoration: underline; }
+    .skip-link { position: absolute; top: 8px; left: 8px; z-index: 110; transform: translateY(-180%); padding: 6px 10px; background: var(--panel); }
+    .skip-link:focus { transform: none; }
+    @media (max-width: 640px) {
+      .app { padding-inline: 14px; }
+      .project-grid { grid-template-columns: minmax(0, 1fr); }
+      .project:not(.project-primary):nth-child(2) { padding-right: 0; }
+    }
+
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
@@ -196,15 +223,17 @@
 </head>
 <body>
 
-  <!-- Boot: el momento del sitio -->
-  <div id="boot">
+  <a class="skip-link" href="#proyectos">Saltar a proyectos</a>
+
+  <!-- Boot manual: conserva el guiño de terminal y no bloquea la entrada. -->
+  <div id="boot" hidden>
     <div class="boot-title">solisjavier system</div>
     <div class="boot-sep">────────────────────────</div>
     <div id="boot-body" class="boot-body"></div>
-    <div class="boot-hint">click para saltear</div>
+    <div class="boot-hint">Click o Esc para salir</div>
   </div>
 
-  <div id="app" class="app" style="display:none;">
+  <div id="app" class="app">
 
     <header class="topbar">
       <div class="brand">
@@ -213,34 +242,60 @@
       </div>
       <div class="top-right">
         <span id="clock">--:--:--</span>
-        <a href="/cv.pdf" download="CV - Javier Solis 2026.pdf" target="_blank" rel="noopener" style="text-decoration:none"><button id="btn-cv" class="theme-btn" title="Descargar CV (PDF)">CV ↓</button></a>
+        <a id="btn-cv" class="theme-btn" href="/cv.pdf" target="_blank" rel="noopener" aria-label="Ver CV en PDF">CV [PDF]</a>
         <button id="btn-theme" class="theme-btn" title="Cambiar tema (T)">one dark</button>
       </div>
     </header>
 
-    <!-- whoami -->
-    <section class="panel">
-      <div class="panel-title">whoami</div>
+    <main id="contenido">
+    <section class="panel" aria-labelledby="whoami">
+      <h2 class="panel-title" id="whoami">whoami</h2>
       <div class="panel-body">
-        <div class="line"><span class="prompt">cat</span> <span class="cmd">~/profile.txt</span></div>
-        <div class="stack mt-8">
-          <div class="line"><span class="k">JAVIER IGNACIO SOLIS</span></div>
-          <div class="line"><span class="v">IT Infrastructure Leader | Linux, Cloud &amp; SRE Practices</span></div>
-        </div>
-        <div class="stack mt-8">
-          <div class="line"><span class="k">location:</span> <span class="v">Córdoba, Argentina</span></div>
-          <div class="line"><span class="k">linkedin:</span> <span class="v"><a href="https://linkedin.com/in/solisjav" target="_blank" rel="noopener">linkedin.com/in/solisjav</a></span></div>
-          <div class="line"><span class="k">github:</span> <span class="v"><a href="https://github.com/ldgnu" target="_blank" rel="noopener">github.com/ldgnu</a></span></div>
-          <div class="line"><span class="k">contact:</span> <span class="v">correo@solisjavier.com.ar</span></div>
-        </div>
-        <div class="mt-16 line"><span class="ok">$ uptime</span></div>
-        <div class="line"><span class="v">17+ years in IT infrastructure · Linux, virtualization, cloud · DevOps mindset</span></div>
+        <h1 class="intro-name">Javier Solís</h1>
+        <p class="intro-copy">Infraestructura IT, Linux y automatización. Trabajo con sistemas que tienen que seguir funcionando; en mi homelab pruebo cambios, mido qué mejoró y documento lo que salió mal.</p>
+        <p class="mt-8"><span class="k">base:</span> Córdoba, Argentina</p>
+      </div>
+    </section>
+
+    <nav class="terminal-nav" aria-label="Navegación del portfolio">
+      <a href="#proyectos">[ proyectos ]</a>
+      <a href="#experiencia">[ experiencia ]</a>
+      <a href="#contacto">[ enlaces ]</a>
+    </nav>
+
+    <section class="panel" id="proyectos" aria-labelledby="project-title">
+      <h2 class="panel-title" id="project-title">ls ~/proyectos</h2>
+      <div class="panel-body project-grid">
+        <article class="project project-primary">
+          <h3>01 / Compose → Cluster</h3>
+          <p class="project-meta">HOMELAB · Docker Compose / k3s</p>
+          <p>Audité 34 servicios, recuperé 23 GB de disco y probé la restauración de un backup con un runbook. La migración a k3s es selectiva y sigue en curso: no todo gana con pasar a Kubernetes.</p>
+          <div class="project-links">
+            <a href="https://ldgnu.github.io/compose-to-cluster/">Leer la bitácora ↗</a>
+            <a href="https://github.com/ldgnu/compose-to-cluster">Ver código y evidencias ↗</a>
+          </div>
+        </article>
+        <article class="project">
+          <h3>02 / openaula</h3>
+          <p class="project-meta">LINUX · Go / USB HID</p>
+          <p>Una herramienta para configurar el teclado AULA F108 Pro desde Linux sin depender del software de Windows. Menús de terminal, CLI para scripts y API local opcional.</p>
+          <div class="project-links"><a href="https://github.com/ldgnu/openaula">Ver proyecto y capturas ↗</a></div>
+        </article>
+        <article class="project">
+          <h3>03 / Pump! Station</h3>
+          <p class="project-meta">WEB AUDIO · JavaScript / Vite</p>
+          <p>Radio electrónica online con estética de terminal: reproductor persistente, visualizador de audio y controles por teclado.</p>
+          <div class="project-links">
+            <a href="https://pumphradio.com.ar/">Abrir la radio ↗</a>
+            <a href="https://github.com/ldgnu/pumphradio-terminal">Ver código ↗</a>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- experience -->
-    <section class="panel">
-      <div class="panel-title">experience --list</div>
+    <section class="panel" id="experiencia">
+      <h2 class="panel-title">experience --list</h2>
       <div class="panel-body">
         <div class="line"><span class="k">IT Infrastructure Leader</span> <span class="v">· <span class="role-org">Evoltis</span> · <span class="role-date">oct 2025 — actualidad · Híbrido</span></span></div>
         <ul class="tight mt-8 mb-16">
@@ -266,7 +321,7 @@
 
     <!-- skills -->
     <section class="panel">
-      <div class="panel-title">skills --matrix</div>
+      <h2 class="panel-title">skills --matrix</h2>
       <div class="panel-body grid2">
         <div class="stack">
           <div class="line"><span class="k">Systems:</span> <span class="v">Linux (Debian, Ubuntu, Oracle), Windows Server</span></div>
@@ -291,7 +346,7 @@
 
     <!-- achievements -->
     <section class="panel">
-      <div class="panel-title">log --achievements</div>
+      <h2 class="panel-title">log --achievements</h2>
       <div class="panel-body">
         <ul class="tight">
           <li><span class="ok">✓</span> Migración de infraestructura física a virtualizada (VMware): <span class="accent">-40% costos de hardware</span> y mejor recuperación ante fallos.</li>
@@ -308,7 +363,7 @@
 
     <!-- education -->
     <section class="panel">
-      <div class="panel-title">education --show</div>
+      <h2 class="panel-title">education --show</h2>
       <div class="panel-body">
         <div class="stack">
           <div class="line"><span class="k">Analista de Sistemas</span> <span class="v">· Instituto Superior Santo Domingo</span></div>
@@ -322,36 +377,29 @@
       </div>
     </section>
 
-    <!-- ia: el momento que ningún otro CV tiene -->
-    <section class="panel">
-      <div class="panel-title">ia --lo-que-hacemos</div>
-      <div class="panel-body">
-        <div class="line mb-8"><span class="v">No es un laburo de todos los días: tengo un agente de IA operando mi infraestructura y mis flujos, 24/7. Esto no está en el CV — es lo que armo y uso a diario.</span></div>
-        <div class="stack">
-          <div class="line"><span class="k">QWERTY</span> <span class="v">— agente IA personal (Telegram) que administra mi infra completa: deploys Docker, reverse proxy, backups, monitoreo, seguridad y DNS. Yo decido, él ejecuta y verifica.</span></div>
-          <div class="line"><span class="k">Briefings automáticos</span> <span class="v">— reporte matutino (clima, noticias vía RSS, agenda) y RansomGuard: vigilancia diaria de filtraciones y amenazas contra mis dominios, con aviso solo si hay algo real.</span></div>
-          <div class="line"><span class="k">Agentes de código</span> <span class="v">— desarrollo y code review con agentes CLI (Claude Code, Codex, OpenCode): features, fixes y PRs con CI verificada.</span></div>
-          <div class="line"><span class="k">MCP servers propios</span> <span class="v">— conectores tool-use a medida: clima, TMDB, documentación, memes. La IA consulta APIs reales con herramientas que yo escribo.</span></div>
-          <div class="line"><span class="k">Stack IA self-hosted</span> <span class="v">— gateway LLM propio (FreeLLMAPI) en mi server, detrás de Cloudflare Tunnel, con 20+ servicios orquestados por Docker.</span></div>
-          <div class="line"><span class="k">Infra como código + IA</span> <span class="v">— toda la config versionada en GitHub (github.com/ldgnu), aplicada y auditada por el agente. Si el server muere, se reconstruye desde el repo.</span></div>
-        </div>
+    <section class="panel" id="contacto" aria-labelledby="contact-title">
+      <h2 class="panel-title" id="contact-title">cat ~/contacto.txt</h2>
+      <div class="panel-body project-links">
+        <a href="mailto:correo@solisjavier.com.ar">Correo ↗</a>
+        <a href="https://linkedin.com/in/solisjav">LinkedIn ↗</a>
+        <a href="https://github.com/ldgnu">GitHub ↗</a>
       </div>
     </section>
 
     <!-- help -->
     <section class="panel">
-      <div class="panel-title">help</div>
+      <h2 class="panel-title">help</h2>
       <div class="panel-body">
         <div class="stack">
           <div class="line"><span class="cmd">T</span> <span class="v">— cambiar tema</span></div>
-          <div class="line"><span class="cmd">esc</span> <span class="v">— ver el boot de nuevo</span></div>
-          <div class="line"><span class="cmd">click</span> <span class="v">— saltear el boot</span></div>
+          <div class="line"><span class="cmd">Esc</span> <span class="v">— cerrar el arranque</span></div>
+          <div class="line"><button id="btn-boot" type="button" class="theme-btn">$ boot --replay</button></div>
         </div>
         <div class="line mt-16"><span class="prompt">exit</span></div>
         <div class="line"><span class="v">Gracias por visitar. <span class="cursor"></span></span></div>
       </div>
     </section>
-
+    </main>
   </div>
 
   <script>
@@ -363,33 +411,39 @@
       '> mounting /home/javi ................ OK',
       '> starting infra services ............ OK',
       '> loading themes ..................... OK (7)',
-      '> loading cv.data .................... OK',
+      '> loading ~/proyectos ................ OK',
       '> READY.',
     ];
-    let bi = 0;
-    const bootTimer = setInterval(() => {
-      if (bi < bootLines.length) {
-        bootBody.textContent += bootLines[bi] + '\n';
-        bi++;
-      } else {
-        clearInterval(bootTimer);
-        setTimeout(hideBoot, 220);
-      }
-    }, 90);
-
+    const btnBoot = document.getElementById('btn-boot');
+    let bootTimer;
     function hideBoot() {
-      bootEl.classList.add('done');
-      document.getElementById('app').style.display = 'block';
-      setTimeout(() => bootEl.remove(), 320);
+      clearInterval(bootTimer);
+      bootEl.hidden = true;
+      btnBoot.focus();
     }
-    bootEl.addEventListener('click', () => { clearInterval(bootTimer); hideBoot(); });
+    btnBoot.addEventListener('click', () => {
+      clearInterval(bootTimer);
+      bootBody.textContent = '';
+      bootEl.hidden = false;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        bootBody.textContent = bootLines.join('\n');
+        return;
+      }
+      let i = 0;
+      bootTimer = setInterval(() => {
+        if (i < bootLines.length) bootBody.textContent += bootLines[i++] + '\n';
+        else hideBoot();
+      }, 90);
+    });
+    bootEl.addEventListener('click', hideBoot);
 
     // ─── Temas ───
     const THEMES = ['one-dark', 'dracula', 'gruvbox', 'matrix', 'nord', 'tokyo', 'default'];
     const THEME_LABEL = { 'one-dark': 'one dark', dracula: 'dracula', gruvbox: 'gruvbox', matrix: 'matrix', nord: 'nord', tokyo: 'tokyo', default: 'default' };
     const btnTheme = document.getElementById('btn-theme');
     let ti = 0;
-    const saved = localStorage.getItem('solis-theme');
+    let saved;
+    try { saved = localStorage.getItem('solis-theme'); } catch {}
     if (saved && THEMES.includes(saved)) {
       ti = THEMES.indexOf(saved);
       document.documentElement.dataset.theme = saved;
@@ -400,12 +454,12 @@
       const t = THEMES[ti];
       document.documentElement.dataset.theme = t;
       btnTheme.textContent = THEME_LABEL[t];
-      localStorage.setItem('solis-theme', t);
+      try { localStorage.setItem('solis-theme', t); } catch {}
     });
     document.addEventListener('keydown', (e) => {
-      if (e.target.matches('input, textarea')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, textarea, [contenteditable]')) return;
       if (e.key === 't' || e.key === 'T') btnTheme.click();
-      if (e.key === 'Escape') location.reload();
+      if (e.key === 'Escape' && !bootEl.hidden) hideBoot();
     });
 
     // ─── Reloj ───
